@@ -1,5 +1,6 @@
 package com.cristian.a02ruedas.data
 //define los endpoints de registro y login
+//utiliza Retrofit para realizar las
 //llamadas HTTP
 import retrofit2.Response
 import retrofit2.http.Body
