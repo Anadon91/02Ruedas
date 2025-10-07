@@ -61,4 +61,15 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
+    // Retrofit para llamadas HTTP
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+
+    // Convertidor Gson (para pasar JSON <-> objetos Kotlin)
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // OkHttp (cliente HTTP)
+    implementation("com.squareup.okhttp3:okhttp:4.9.3")
+
+    // Interceptor para ver las peticiones HTTP en Logcat
+    implementation("com.squareup.okhttp3:logging-interceptor:4.9.3")
 }
