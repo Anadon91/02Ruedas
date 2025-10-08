@@ -2,6 +2,7 @@ package com.cristian.a02ruedas.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 /**clase encargada de guardar y recuper Tokens
  * de autentificación del usuario.
@@ -14,15 +15,15 @@ class TokenStorage (context : Context){
 
     /**
      * saveTokens guarda los tokens que recibimos del backend
-     * @param acces -> token de acceso
+     * @param access -> token de acceso
      * @param refresh -> token de refresco(nuevo acceso)
      *
      */
     fun saveTokens(access: String, refresh: String){
-        prefs.edit()
-            .putString("access_token", access)//guarda el token de acceso
-            .putString("refresh_token", refresh)//guarda el refresh
-            .apply() //aplica los cambios
+        prefs.edit{
+            putString("access_token", access)//guarda el token de acceso
+            putString("refresh_token", refresh)//guarda el refresh
+        }
     }
 
     /**
@@ -44,7 +45,9 @@ class TokenStorage (context : Context){
      * al cerrar sesion
      */
     fun clearToken() {
-        prefs.edit().clear().apply()
+        prefs.edit{
+            clear()
+        }
     }
 }
 
