@@ -4,44 +4,75 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.cristian.a02ruedas.ui.theme._02RuedasTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
         setContent {
             _02RuedasTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                AppNavigation()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun AppNavigation() {
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    _02RuedasTheme {
-        Greeting("Android")
+    // Controlador de navegación entre pantallas
+    val navController = rememberNavController()
+
+    // Indicamos que la primera pantalla SIEMPRE será Register
+    val startDestination = "register"
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination
+    ) {
+
+        // -------- PANTALLA DE REGISTRO (PRIMERA) --------
+        composable("register") {
+            RegisterScreen(
+                onGoToLogin = {
+                    navController.navigate("login")
+                },
+                onRegisterSuccess = {
+                    navController.navigate("home") {
+                        popUpTo("register") { inclusive = true }
+                    }
+                }
+
+            )
+        }
+
+        // -------- PANTALLA DE LOGIN --------
+        composable("login") {
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate("home") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // -------- PANTALLA PRINCIPAL --------
+        composable("home") {
+            HomeScreen(
+                onLogout = {
+                    navController.navigate("login") {
+                        popUpTo("home") { inclusive = true }
+                    }
+                }
+            )
+        }
     }
 }
