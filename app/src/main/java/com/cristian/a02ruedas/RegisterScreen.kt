@@ -10,8 +10,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.cristian.a02ruedas.data.AuthRepository
+import com.cristian.a02ruedas.data.NetworkModule
+import com.cristian.a02ruedas.data.TokenStorage
 
 
 @Composable
@@ -26,12 +30,14 @@ fun RegisterScreen(
     var password by remember { mutableStateOf("") }
     var preference by remember { mutableStateOf("Moto") }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
 
-    val authRepository = com.cristian.a02ruedas.data.AuthRepository(
-        api = com.cristian.a02ruedas.data.NetworkModule.authApi,
-        tokenStorage = com.cristian.a02ruedas.data.TokenStorage(context)
+    val context = LocalContext.current
+
+    val authRepository = AuthRepository(
+        api = NetworkModule.provideAuthApi(context),
+        tokenStorage = TokenStorage(context)
     )
+
 
     val viewModel: RegisterViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
         factory = RegisterViewModelFactory(authRepository)

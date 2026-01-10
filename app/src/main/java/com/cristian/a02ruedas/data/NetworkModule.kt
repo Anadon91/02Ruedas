@@ -1,46 +1,62 @@
 package com.cristian.a02ruedas.data
 
-//Conectarnos al Backend, decirle a retrofit donde esta nuestro servidor
-
-
-//clases necesarias
+import android.content.Context
+import okhttp3.Interceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 
-
-/**
- * NetworkModule se encarga de crear el obj retrofit que +
- * conecta con el backend
- * configuramos:
- * - la url del backend
- * -un cliente http con un interceptor para ver las peticiones
- * -un conversor json a objetos kotlin
- */
 object NetworkModule {
-    //base url del backend
-    //http://10.0.2.2:8080/ para el emulador android studio
+
+    // IP de tu PC donde corre Spring Boot
     private const val BASE_URL = "http://192.168.1.136:8080/"
 
+    // Cliente HTTP con logs (para ver peticiones en Logcat)
+    private fun createOkHttpClient(context: Context): OkHttpClient {
 
-    //creamos un http client con un interceptor
-    //el interceptor nos permite ver las peticiones que se hacen
-private fun createOkHttpClient(): OkHttpClient {
-        val logging = okhttp3.logging.HttpLoggingInterceptor()
-        logging.setLevel(okhttp3.logging.HttpLoggingInterceptor.Level.BODY)
+        val logging = HttpLoggingInterceptor()
+        logging.setLevel(HttpLoggingInterceptor.Level.BODY)
+
+        // interceptor que añade el token a cada request
+        val authInterceptor = Interceptor { chain ->
+
+            val tokenStorage = TokenStorage(context)
+            val token = tokenStorage.getAccessToken()
+
+            val request = if (token != null) {
+                chain.request().newBuilder()
+                    .addHeader("Authorization", "Bearer $token")
+                    .build()
+            } else {
+                chain.request()
+            }
+
+            chain.proceed(request)
+        }
+
         return OkHttpClient.Builder()
-            .addInterceptor(logging)
+            .addInterceptor(authInterceptor) // primero el token
+            .addInterceptor(logging)         // luego logs
             .build()
     }
-    //creamos el obj retrofit, usa la base url, el cliente http y el conversor gson
-    private fun provideRetrofit(): Retrofit{
-        return Retrofit.Builder().baseUrl(BASE_URL)
-            .client(createOkHttpClient())
+
+
+    // Retrofit
+    private fun provideRetrofit(context: Context): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(createOkHttpClient(context))
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
 
-    //instancia de AuthApi, la interfaz que define los endpoints
-    //de autenticación (login y registro)
-    val authApi: AuthApi = provideRetrofit().create(AuthApi::class.java)
+    // APIs
+    fun provideAuthApi(context: Context): AuthApi {
+        return provideRetrofit(context).create(AuthApi::class.java)
+    }
+    fun provideRouteApi(context: Context): RouteApi {
+        return provideRetrofit(context).create(RouteApi::class.java)
+    }
+
 }

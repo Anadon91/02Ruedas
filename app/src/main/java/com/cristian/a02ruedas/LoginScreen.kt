@@ -27,8 +27,9 @@ fun LoginScreen(
 ) {
 
     // Creamos el repositorio que se conecta con el backend
+    val context =LocalContext.current
     val authRepository = AuthRepository(
-        api = NetworkModule.authApi,
+        api = NetworkModule.provideAuthApi(context),
         tokenStorage = TokenStorage(LocalContext.current)
     )
 

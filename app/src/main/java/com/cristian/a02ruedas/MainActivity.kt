@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.cristian.a02ruedas.data.NetworkModule
 import com.cristian.a02ruedas.ui.theme._02RuedasTheme
 
 class MainActivity : ComponentActivity() {
