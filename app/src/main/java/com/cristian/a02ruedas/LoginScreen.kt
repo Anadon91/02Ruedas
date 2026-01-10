@@ -1,23 +1,9 @@
 package com.cristian.a02ruedas
+
 import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,83 +13,108 @@ import com.cristian.a02ruedas.data.NetworkModule
 import com.cristian.a02ruedas.data.TokenStorage
 import kotlinx.coroutines.launch
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.getValue
+
 /**
  * Pantalla de login
- * llama al ViewModel para hacer login
- * pide al usuarorio email y password
- * si el login es exitoso, navega a la pantalla principal
- * si falla, muestra un mensaje de error
+ * - El usuario escribe email y contraseña
+ * - Se llama al ViewModel para hacer el login
+ * - Si es correcto, se pasa a la pantalla principal
+ * - Si falla, se muestra un mensaje de error
  */
 @Composable
 fun LoginScreen(
-    onLoginSuccess:()->Unit //Lambda que se ejecuta cuando login es correcto
+    onLoginSuccess: () -> Unit // Función que se ejecuta cuando el login es correcto
+) {
 
-){
-    //creamos el repositorio de autenticación
+    // Creamos el repositorio que se conecta con el backend
     val authRepository = AuthRepository(
         api = NetworkModule.authApi,
         tokenStorage = TokenStorage(LocalContext.current)
     )
-    //creamos el viewModel pasandole el repositorio
+
+    // Creamos el ViewModel pasándole el repositorio
     val viewModel: LoginViewModel = viewModel(
         factory = LoginViewModelFactory(authRepository)
     )
-    //contexto actual de android
-    val context = LocalContext.current
 
-    //estados para mostrar mensajes
+    // Estados para mostrar mensajes tipo aviso
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
-    //estado panatalla viewModel
+    // Estado actual de la pantalla (email, password y loading)
     val state by viewModel.state.collectAsState(initial = LoginUiState())
 
-    //crea la estructura basica de la pantalla
-    Scaffold  (
-        //configura el host para los mensajes
-        snackbarHost = { SnackbarHost(snackbarHostState)}
+    // Estructura básica de la pantalla
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
 
-    ){padding ->
-        //Box que ocupa toda la pantalla
+        // Caja que centra todo el contenido en pantalla
         Box(
             modifier = Modifier
-                .fillMaxSize().padding(padding),
-                    contentAlignment =  Alignment.Center
-                ) {
-            Column(     //organixa los elementos en columna
-                modifier = Modifier
-                    .fillMaxSize(0.8f), //ocupa el 80% del ancho
-                horizontalAlignment = Alignment.CenterHorizontally,
+                .fillMaxSize()
+                .padding(padding),
+            contentAlignment = Alignment.Center
+        ) {
 
-                ) {
-                //titulo
-                Text("Iniciar Sesión", style = MaterialTheme.typography.headlineMedium)
+            // Colocamos los elementos uno debajo de otro
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+
+                // Título de la pantalla
+                Text(
+                    text = "Iniciar Sesión",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+
                 Spacer(modifier = Modifier.height(16.dp))
-                //campo para email
+
+                // Campo para escribir el email
                 OutlinedTextField(
                     value = state.email,
                     onValueChange = { viewModel.onEmailChange(it) },
                     label = { Text("Email") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxSize(0.8f)
-
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(8.dp))    //espacio entre campos
-                //boton de login
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Campo para escribir la contraseña
+                OutlinedTextField(
+                    value = state.password,
+                    onValueChange = { viewModel.onPasswordChange(it) },
+                    label = { Text("Contraseña") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Botón para iniciar sesión
                 Button(
                     onClick = {
-                        viewModel.login { success: Boolean, message: String ->  //llama a login del viewModel
-                            //muestra mensaje con el resultado
+                        // Llamamos al login del ViewModel
+                        viewModel.login { success: Boolean, message: String ->
+
+                            // Mostramos el mensaje que devuelve el login
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar(message) //mostrar mensaje
-                                if (success) onLoginSuccess()           //si es correcto, navega a la pantalla principal
+                                snackbarHostState.showSnackbar(message)
+
+                                // Si el login ha sido correcto, pasamos a la siguiente pantalla
+                                if (success) onLoginSuccess()
                             }
                         }
                     },
-                    enabled = !state.isLoading,     //deshabilita el boton si está cargando
+                    enabled = !state.isLoading, // se desactiva mientras carga
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    //si está cargando, muestra un indicador
+
+                    // Si está cargando, mostramos un circulito
                     if (state.isLoading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
@@ -112,7 +123,6 @@ fun LoginScreen(
                         )
                     } else {
                         Text("Iniciar Sesión")
-
                     }
                 }
             }

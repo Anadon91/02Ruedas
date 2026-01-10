@@ -4,51 +4,38 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
-/**clase encargada de guardar y recuper Tokens
- * de autentificación del usuario.
- * SharedPreferences, sistema para guardar claves/valor
+/**
+ * Clase encargada de guardar y recuperar el token JWT del usuario.
+ * Usa SharedPreferences (almacenamiento clave/valor simple del sistema).
  */
+class TokenStorage(context: Context) {
 
-class TokenStorage (context : Context){
-    //creamos un archivo interno (auth_prefs) solo puede ser leido por nuestra app
-    private val prefs: SharedPreferences= context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
+    // Archivo interno de la app donde se guarda el token
+    private val prefs: SharedPreferences =
+        context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
 
     /**
-     * saveTokens guarda los tokens que recibimos del backend
-     * @param access -> token de acceso
-     * @param refresh -> token de refresco(nuevo acceso)
-     *
+     * Guarda el token JWT que devuelve el backend al hacer login o register
      */
-    fun saveTokens(access: String, refresh: String){
-        prefs.edit{
-            putString("access_token", access)//guarda el token de acceso
-            putString("refresh_token", refresh)//guarda el refresh
+    fun saveTokens(token: String) {
+        prefs.edit {
+            putString("access_token", token)
         }
     }
 
     /**
-     * getAccessToken recupera el token de acceso o null si no existe
-     *
+     * Recupera el token guardado o null si no existe
      */
-
-    fun getAccessToken(): String? = prefs.getString("access_token", null)
+    fun getAccessToken(): String? =
+        prefs.getString("access_token", null)
 
     /**
-     * getRefreshToken recupera el token de refresco o null si no existe
-     *
-     */
-
-    fun getRefreshToken(): String? =prefs.getString("refresh_token", null)
-
-    /**
-     * clearTokens elimina los tokens guardados
-     * al cerrar sesion
+     * Borra el token al cerrar sesión
      */
     fun clearToken() {
-        prefs.edit{
+        prefs.edit {
             clear()
         }
     }
 }
-
 

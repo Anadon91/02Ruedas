@@ -1,4 +1,7 @@
 package com.cristian.a02ruedas.data
+
+import android.R
+
 //define los datos que se envían y reciben del backend
 //para las llamadas de autenticación
 data class LoginRequest(
@@ -13,6 +16,5 @@ data class RegisterRequest(
 )
 
 data class AuthResponse(
-    val refreshtoken: String,   //respuesta del backend
-    val accessToken: String
+    val token: String
 )

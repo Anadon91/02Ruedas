@@ -2,63 +2,65 @@ package com.cristian.a02ruedas.data
 
 /**
  * Clase que se comunica con el backend para autentificar al usuario
- * y maneja el almacenamiento de los tokens de acceso y refresco.
- * Utiliza AuthApi para las llamadas HTTP y TokenStorage para guardar los tokens.
+ * y se encarga de guardar el token cuando el login o el registro son correctos.
+ * Usa AuthApi para las llamadas HTTP y TokenStorage para guardar el token.
  */
-
 class AuthRepository(
-    private val api: AuthApi,               //Interfaz que define las llamadas HTTP
-    private val tokenStorage: TokenStorage  //Clase que maneja el almacenamiento de tokens
+    private val api: AuthApi,               // Interfaz con los endpoints del backend
+    private val tokenStorage: TokenStorage  // Clase que guarda el token en el móvil
 ) {
+
     /**
-     * hace una llamada al backend para autentificar al usuario
-     * si el login es exitoso, guarda los tokens en TokenStorage
-     *
+     * Llama al backend para iniciar sesión.
+     * Si el login es correcto, se guarda el token.
      */
     suspend fun login(email: String, password: String): Result<Unit> {
-        val response = api.login(LoginRequest(email, password)) //llamada al endpoint de login
-        return if (response.isSuccessful) { //si la respuesta es exitosa
-            response.body()?.let { //obtenemos el cuerpo de la respuesta
-                tokenStorage.saveTokens(it.accessToken, it.refreshtoken) //guardamos los tokens
-                Result.success(Unit) //devolvemos exito
-            } ?: Result.failure(Exception("Empty response body")) //si el cuerpo es nulo, error
+        val response = api.login(LoginRequest(email, password))
+
+        return if (response.isSuccessful) {
+            response.body()?.let { authResponse ->
+                // Guardamos el token que devuelve el backend
+                tokenStorage.saveTokens(authResponse.token)
+                Result.success(Unit)
+            } ?: Result.failure(Exception("Respuesta vacía del servidor"))
         } else {
-            Result.failure(Exception("Login failed with code: ${response.code()}")) //si no es exitosa, error
+            Result.failure(Exception("Login fallido. Código: ${response.code()}"))
         }
     }
 
     /**
-     * hace una llamada al backend para registrar un nuevo usuario
-     * si el registro es exitoso, guarda los tokens en TokenStorage
-     *
+     * Llama al backend para registrar un nuevo usuario.
+     * Si el registro es correcto, también se guarda el token.
      */
     suspend fun register(email: String, password: String, username: String): Result<Unit> {
         val response = api.register(
             RegisterRequest(
-                email,
-                password,
-                username
+                email = email,
+                password = password,
+                username = username
             )
-        ) //llamada al endpoint de registro
-        return if (response.isSuccessful) { //si la respuesta es exitosa
-            response.body()?.let { //obtenemos el cuerpo de la respuesta
-                tokenStorage.saveTokens(it.accessToken, it.refreshtoken) //guardamos los tokens
-                Result.success(Unit) //devolvemos exito
-            } ?: Result.failure(Exception("Empty response body")) //si el cuerpo es nulo, error
+        )
+
+        return if (response.isSuccessful) {
+            response.body()?.let { authResponse ->
+                // Guardamos el token después del registro
+                tokenStorage.saveTokens(authResponse.token)
+                Result.success(Unit)
+            } ?: Result.failure(Exception("Respuesta vacía del servidor"))
         } else {
-            Result.failure(Exception("Registration failed with code: ${response.code()}")) //si no es exitosa, error
+            Result.failure(Exception("Registro fallido. Código: ${response.code()}"))
         }
     }
 
     /**
-     * cierra la sesión del usuario eliminando los tokens almacenados
+     * Cierra sesión borrando el token guardado.
      */
     fun logout() {
-        tokenStorage.clearToken() //elimina los tokens al cerrar sesion
+        tokenStorage.clearToken()
     }
 
     /**
-     * verifica si el usuario está autenticado comprobando si hay un token de acceso almacenado
+     * Comprueba si hay un token guardado para saber si el usuario está logueado.
      */
     fun isLoggedIn(): Boolean {
         return tokenStorage.getAccessToken() != null

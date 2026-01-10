@@ -20,7 +20,8 @@ import okhttp3.OkHttpClient
 object NetworkModule {
     //base url del backend
     //http://10.0.2.2:8080/ para el emulador android studio
-    private const val BASE_URL = "http://10.0.2.2:8080/"
+    private const val BASE_URL = "http://192.168.1.136:8080/"
+
 
     //creamos un http client con un interceptor
     //el interceptor nos permite ver las peticiones que se hacen
