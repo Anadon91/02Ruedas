@@ -33,24 +33,17 @@ class AuthRepository(
      * Si el registro es correcto, también se guarda el token.
      */
     suspend fun register(email: String, password: String, username: String): Result<Unit> {
-        val response = api.register(
-            RegisterRequest(
-                email = email,
-                password = password,
-                username = username
-            )
-        )
+        val response = api.register(RegisterRequest(email, password, username))
 
         return if (response.isSuccessful) {
-            response.body()?.let { authResponse ->
-                // Guardamos el token después del registro
-                tokenStorage.saveTokens(authResponse.token)
-                Result.success(Unit)
-            } ?: Result.failure(Exception("Respuesta vacía del servidor"))
+            // El backend crea el usuario, pero no devuelve tokens
+            // Así que solo confirmamos que fue correcto
+            Result.success(Unit)
         } else {
-            Result.failure(Exception("Registro fallido. Código: ${response.code()}"))
+            Result.failure(Exception("Registration failed with code: ${response.code()}"))
         }
     }
+
 
     /**
      * Cierra sesión borrando el token guardado.
