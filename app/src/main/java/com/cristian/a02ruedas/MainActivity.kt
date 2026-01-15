@@ -72,8 +72,22 @@ fun AppNavigation() {
                     navController.navigate("login") {
                         popUpTo("home") { inclusive = true }
                     }
+                },
+                onCreateRoute = {
+                    navController.navigate("createRoute")
                 }
             )
         }
+        // -------- PANTALLA CREAR RUTA --------
+        composable("createRoute") {
+            CreateRouteScreen(
+                onBack = {
+                    navController.popBackStack() // volver atrás
+                }
+            )
+        }
+
+
     }
+
 }

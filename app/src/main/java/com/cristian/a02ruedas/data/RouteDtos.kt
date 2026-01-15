@@ -14,3 +14,9 @@ data class UserDto(
     val username: String,
     val email: String
 )
+data class CreateRouteRequest(
+    val title: String,
+    val description: String,
+    val type: String,
+    val modality: String
+)

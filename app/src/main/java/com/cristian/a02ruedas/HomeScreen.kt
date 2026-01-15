@@ -33,7 +33,8 @@ private val Orange = Color(0xFFFF7A00)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onCreateRoute: () -> Unit
 ) {
 
     // Obtenemos el contexto de Android
@@ -118,7 +119,7 @@ fun HomeScreen(
 
                     // Botón crear ruta
                     Button(
-                        onClick = { /* TODO: navegar a crear ruta */ },
+                        onClick = onCreateRoute,
                         colors = ButtonDefaults.buttonColors(containerColor = Orange)
                     ) {
                         Text("Crear ruta", color = Color.White)

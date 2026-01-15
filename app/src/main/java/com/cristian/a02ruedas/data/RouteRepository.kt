@@ -22,6 +22,29 @@ class RouteRepository(
             Result.failure(Exception("Error al cargar rutas: ${response.code()}"))
         }
     }
+    suspend fun createRoute(
+        title: String,
+        description: String,
+        type: String,
+        modality: String
+    ): Result<Unit> {
+
+        val response = api.createRoute(
+            CreateRouteRequest(
+                title = title,
+                description = description,
+                type = type,
+                modality = modality
+            )
+        )
+
+        return if (response.isSuccessful) {
+            Result.success(Unit)
+        } else {
+            Result.failure(Exception("Error ${response.code()} al crear ruta"))
+        }
+    }
+
 }
 
 
