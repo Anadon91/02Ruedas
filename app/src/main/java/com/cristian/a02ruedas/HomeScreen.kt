@@ -1,4 +1,3 @@
-
 package com.cristian.a02ruedas
 
 import androidx.compose.foundation.background
@@ -25,7 +24,6 @@ import com.cristian.a02ruedas.ui.theme.RouteViewModelFactory
 
 private val Orange = Color(0xFFFF7A00)
 
-
 /**
  * ---------------- HOME SCREEN ----------------
  * Pantalla principal donde se muestran las rutas
@@ -37,28 +35,25 @@ fun HomeScreen(
     onCreateRoute: () -> Unit
 ) {
 
-    // Obtenemos el contexto de Android
     val context = LocalContext.current
 
-    // Creamos el repositorio de rutas (se comunica con el backend)
     val repository = RouteRepository(
         api = NetworkModule.provideRouteApi(context)
     )
 
-    // Creamos el ViewModel (para poder pasarle el repositorio)
     val viewModel: RouteViewModel = viewModel(
         factory = RouteViewModelFactory(repository)
     )
 
     val state by viewModel.state.collectAsState()
 
-
-    //cargar las rutas desde el backend
+    // cargar rutas
     LaunchedEffect(Unit) {
         viewModel.loadRoutes()
     }
 
-    // Scaffold es la estructura de la pantalla
+    // ---------- FILTRO ----------
+    var selectedFilter by remember { mutableStateOf("Todos") }
 
     Scaffold { padding ->
 
@@ -70,10 +65,7 @@ fun HomeScreen(
 
             Column(modifier = Modifier.padding(12.dp)) {
 
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
 
                     Text(
                         text = "02Ruedas",
@@ -83,7 +75,6 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    // Buscador
                     OutlinedTextField(
                         value = "",
                         onValueChange = {},
@@ -96,28 +87,40 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    // Botón de perfil
-                    IconButton(onClick = { /* TODO: navegar a perfil */ }) {
+                    IconButton(onClick = { }) {
                         Icon(Icons.Default.Person, contentDescription = "Perfil")
                     }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // crear ruta
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
 
-                    //filtrado de rutas
+                    // ----------- CHIPS FILTRO -----------
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip("Todos")
-                        FilterChip("Moto")
-                        FilterChip("Bici")
+
+                        FilterChip(
+                            text = "Todos",
+                            selected = selectedFilter == "Todos",
+                            onClick = { selectedFilter = "Todos" }
+                        )
+
+                        FilterChip(
+                            text = "Moto",
+                            selected = selectedFilter == "Moto",
+                            onClick = { selectedFilter = "Moto" }
+                        )
+
+                        FilterChip(
+                            text = "Bici",
+                            selected = selectedFilter == "Bici",
+                            onClick = { selectedFilter = "Bici" }
+                        )
                     }
 
-                    // Botón crear ruta
                     Button(
                         onClick = onCreateRoute,
                         colors = ButtonDefaults.buttonColors(containerColor = Orange)
@@ -135,7 +138,6 @@ fun HomeScreen(
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                     }
 
-                    // Si hay error
                     state.error != null -> {
                         Text(
                             text = state.error ?: "Error",
@@ -143,13 +145,25 @@ fun HomeScreen(
                         )
                     }
 
-                    // Si hay datos, mostramos lista
                     else -> {
+
+                        // ----------- RUTAS FILTRADAS -----------
+                        val filteredRoutes = when (selectedFilter) {
+                            "Moto" -> state.routes.filter {
+                                it.type.equals("moto", ignoreCase = true)
+                            }
+                            "Bici" -> state.routes.filter {
+                                it.type.equals("bici", ignoreCase = true) ||
+                                        it.type.equals("bike", ignoreCase = true)
+                            }
+                            else -> state.routes
+                        }
+
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(12.dp)
                         ) {
-                            items(state.routes) { route ->
+                            items(filteredRoutes) { route ->
                                 RouteFeedCard(route)
                             }
                         }
@@ -160,18 +174,24 @@ fun HomeScreen(
     }
 }
 
-
 /**
- *  filtros (Todos, Moto, Bici)
+ *  Chip de filtro
  */
 @Composable
-fun FilterChip(text: String) {
+fun FilterChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
     AssistChip(
-        onClick = { },
-        label = { Text(text) }
+        onClick = onClick,
+        label = { Text(text) },
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = if (selected) Orange else Color(0xFFE0E0E0),
+            labelColor = if (selected) Color.White else Color.Black
+        )
     )
 }
-
 
 /**
  * Card que representa una ruta
@@ -189,8 +209,6 @@ fun RouteFeedCard(route: RouteDto) {
 
         Column {
 
-            // IMAGEN
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -200,7 +218,6 @@ fun RouteFeedCard(route: RouteDto) {
                 DifficultyBadge("Moderado", Modifier.align(Alignment.TopStart))
             }
 
-            // TEXTO
             Column(modifier = Modifier.padding(12.dp)) {
 
                 Text(
@@ -221,7 +238,7 @@ fun RouteFeedCard(route: RouteDto) {
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Button(
-                    onClick = { /* TODO: ir a detalle de ruta */ },
+                    onClick = { },
                     colors = ButtonDefaults.buttonColors(containerColor = Orange),
                     modifier = Modifier.align(Alignment.End)
                 ) {
@@ -232,9 +249,8 @@ fun RouteFeedCard(route: RouteDto) {
     }
 }
 
-
 /**
- * Etiqueta de dificultad (Moderado, Difícil, Fácil...)
+ * Etiqueta de dificultad
  */
 @Composable
 fun DifficultyBadge(text: String, modifier: Modifier = Modifier) {
