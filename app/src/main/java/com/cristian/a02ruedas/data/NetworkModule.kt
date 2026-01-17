@@ -55,8 +55,12 @@ object NetworkModule {
     fun provideAuthApi(context: Context): AuthApi {
         return provideRetrofit(context).create(AuthApi::class.java)
     }
+
     fun provideRouteApi(context: Context): RouteApi {
         return provideRetrofit(context).create(RouteApi::class.java)
     }
 
+    fun provideUserApi(context: Context): UserApi {
+        return provideRetrofit(context).create(UserApi::class.java)
+    }
 }
