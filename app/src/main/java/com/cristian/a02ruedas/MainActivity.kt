@@ -75,6 +75,9 @@ fun AppNavigation() {
                 },
                 onCreateRoute = {
                     navController.navigate("createRoute")
+                },
+                onGoToProfile = {
+                    navController.navigate("profile")
                 }
             )
         }
@@ -86,6 +89,17 @@ fun AppNavigation() {
                 }
             )
         }
+
+        composable("profile") {
+            ProfileScreen(
+                onLogout = {
+                    navController.navigate("login") {
+                        popUpTo("home") { inclusive = true }
+                    }
+                }
+            )
+        }
+
 
 
     }

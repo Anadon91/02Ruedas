@@ -1,5 +1,6 @@
 package com.cristian.a02ruedas
 
+import android.net.sip.SipProfile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,7 +33,8 @@ private val Orange = Color(0xFFFF7A00)
 @Composable
 fun HomeScreen(
     onLogout: () -> Unit,
-    onCreateRoute: () -> Unit
+    onCreateRoute: () -> Unit,
+    onGoToProfile: () -> Unit
 ) {
 
     val context = LocalContext.current
@@ -87,7 +89,7 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    IconButton(onClick = { }) {
+                    IconButton(onClick = onGoToProfile) {
                         Icon(Icons.Default.Person, contentDescription = "Perfil")
                     }
                 }
