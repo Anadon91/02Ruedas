@@ -6,7 +6,8 @@ data class RouteDto(
     val description: String,
     val type: String,
     val modality: String,
-    val creator: UserDto
+    val creator: UserDto,
+    val difficulty: String
 )
 
 data class UserDto(
@@ -18,5 +19,6 @@ data class CreateRouteRequest(
     val title: String,
     val description: String,
     val type: String,
-    val modality: String
+    val modality: String,
+    val difficulty: String
 )

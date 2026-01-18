@@ -28,7 +28,8 @@ class RouteRepository(
         title: String,
         description: String,
         type: String,
-        modality: String
+        modality: String,
+        difficulty: String,
     ): Result<Unit> {
 
         val response = api.createRoute(
@@ -36,7 +37,10 @@ class RouteRepository(
                 title = title,
                 description = description,
                 type = type,
+                difficulty = difficulty,
                 modality = modality
+
+
             )
         )
 

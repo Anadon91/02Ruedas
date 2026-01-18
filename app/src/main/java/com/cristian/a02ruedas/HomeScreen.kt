@@ -1,6 +1,5 @@
 package com.cristian.a02ruedas
 
-import android.net.sip.SipProfile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -217,7 +216,7 @@ fun RouteFeedCard(route: RouteDto) {
                     .height(180.dp)
                     .background(Color.LightGray)
             ) {
-                DifficultyBadge("Moderado", Modifier.align(Alignment.TopStart))
+                DifficultyBadge(route.difficulty, modifier = Modifier.align(Alignment.TopStart))
             }
 
             Column(modifier = Modifier.padding(12.dp)) {

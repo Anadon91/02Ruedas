@@ -43,6 +43,8 @@ fun CreateRouteScreen(
     // modalidad
     var modality by remember { mutableStateOf("Carretera") }
 
+    // dificultad
+    var difficulty by remember { mutableStateOf("MODERADO") }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -132,6 +134,35 @@ fun CreateRouteScreen(
                     onClick = { modality = "Trail" }
                 )
             }
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text("Dificultad")
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                    FilterTypeButton(
+                        text = "Fácil",
+                        selected = difficulty == "FACIL",
+                        onClick = { difficulty = "FACIL" }
+                    )
+
+                    FilterTypeButton(
+                        text = "Moderado",
+                        selected = difficulty == "MODERADO",
+                        onClick = { difficulty = "MODERADO" }
+                    )
+
+                    FilterTypeButton(
+                        text = "Difícil",
+                        selected = difficulty == "DIFICIL",
+                        onClick = { difficulty = "DIFICIL" }
+                    )
+                }
+
+
+
 
             Spacer(modifier = Modifier.height(30.dp))
 
@@ -142,7 +173,8 @@ fun CreateRouteScreen(
                         title = title,
                         description = description,
                         type = type,
-                        modality = modality
+                        modality = modality,
+                        difficulty = difficulty
                     ) {
                         onBack()
                     }
@@ -155,6 +187,7 @@ fun CreateRouteScreen(
         }
     }
 }
+
 
 @Composable
 fun FilterTypeButton(

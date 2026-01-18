@@ -26,6 +26,7 @@ class CreateRouteViewModel(
         description: String,
         type: String,
         modality: String,
+        difficulty: String,
         onSuccess: () -> Unit
     ) {
 
@@ -43,7 +44,8 @@ class CreateRouteViewModel(
                     title = title,
                     description = description,
                     type = type,
-                    modality = modality
+                    modality = modality,
+                    difficulty = difficulty
                 )
 
                 if (result.isSuccess) {
