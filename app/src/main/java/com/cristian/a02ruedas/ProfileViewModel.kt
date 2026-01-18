@@ -52,6 +52,27 @@ class ProfileViewModel(
             }
         }
     }
+    // función para eliminar una ruta
+    fun deleteRoute(routeId: Long) {
+
+        viewModelScope.launch {
+            try {
+                val result = repository.deleteRoute(routeId)
+
+                if (result.isSuccess) {
+                    // volvemos a cargar perfil y rutas
+                    loadProfile()
+                } else {
+                    _state.value = _state.value.copy(
+                        error = result.exceptionOrNull()?.message
+                    )
+                }
+
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message)
+            }
+        }
+    }
 
 }
 

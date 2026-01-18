@@ -11,6 +11,7 @@ class RouteRepository(
     /**
      * Obtiene todas las rutas del backend
      */
+    //funcion obtener rutas
     suspend fun getRoutes(): Result<List<RouteDto>> {
         val response = api.getAllRoutes()
 
@@ -22,6 +23,7 @@ class RouteRepository(
             Result.failure(Exception("Error al cargar rutas: ${response.code()}"))
         }
     }
+    //funcion crear ruta
     suspend fun createRoute(
         title: String,
         description: String,
@@ -44,6 +46,18 @@ class RouteRepository(
             Result.failure(Exception("Error ${response.code()} al crear ruta"))
         }
     }
+    //funcion eliminar ruta
+    suspend fun deleteRoute(id: Long): Result<Unit> {
+
+        val response = api.deleteRoute(id)
+
+        return if (response.isSuccessful) {
+            Result.success(Unit)
+        } else {
+            Result.failure(Exception("Error al borrar ruta: ${response.code()}"))
+        }
+    }
+
 
 }
 

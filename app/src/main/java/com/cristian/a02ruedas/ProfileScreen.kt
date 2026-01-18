@@ -3,6 +3,8 @@ package com.cristian.a02ruedas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -137,26 +139,51 @@ fun ProfileScreen(
                                         .fillMaxWidth()
                                         .padding(bottom = 12.dp)
                                 ) {
-                                    Column(modifier = Modifier.padding(12.dp)) {
 
-                                        Text(
-                                            text = route.title,
-                                            style = MaterialTheme.typography.titleSmall
-                                        )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
 
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Column(
+                                            modifier = Modifier.weight(1f)
+                                        ) {
 
-                                        Text(
-                                            text = route.description,
-                                            maxLines = 2
-                                        )
+                                            Text(
+                                                text = route.title,
+                                                style = MaterialTheme.typography.titleSmall
+                                            )
 
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                            Spacer(modifier = Modifier.height(4.dp))
 
-                                        Text(
-                                            text = "Tipo: ${route.type} · ${route.modality}",
-                                            style = MaterialTheme.typography.labelMedium
-                                        )
+                                            Text(
+                                                text = route.description,
+                                                maxLines = 2
+                                            )
+
+                                            Spacer(modifier = Modifier.height(4.dp))
+
+                                            Text(
+                                                text = "Tipo: ${route.type} · ${route.modality}",
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
+
+                                        // 🗑️ BOTÓN BORRAR
+                                        IconButton(
+                                            onClick = {
+                                                viewModel.deleteRoute(route.id)
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = "Borrar ruta",
+                                                tint = Color.Red
+                                            )
+                                        }
                                     }
                                 }
                             }
