@@ -14,4 +14,17 @@ class UserRepository (
             Result.failure(Exception("Error al cargar perfil: ${response.code()}"))
         }
     }
+    suspend fun getMyRoutes(): Result<List<RouteDto>> {
+
+        val response = api.getMyRoutes()
+
+        return if (response.isSuccessful) {
+            response.body()?.let { routes ->
+                Result.success(routes)
+            } ?: Result.failure(Exception("Lista vacía"))
+        } else {
+            Result.failure(Exception("Error al cargar rutas: ${response.code()}"))
+        }
+    }
+
 }

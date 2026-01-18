@@ -3,6 +3,7 @@ package com.cristian.a02ruedas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.cristian.a02ruedas.data.RouteDto
 import com.cristian.a02ruedas.data.UserDto
 import com.cristian.a02ruedas.data.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,6 +13,7 @@ import kotlinx.coroutines.launch
 data class ProfileUiState(
     val isLoading: Boolean = false,
     val user: UserDto? = null,
+    val routes: List<RouteDto> = emptyList(),
     val error: String? = null
 )
 
@@ -28,13 +30,20 @@ class ProfileViewModel(
 
         viewModelScope.launch {
             try {
-                val result = repository.getMyProfile()
 
-                if (result.isSuccess) {
-                    _state.value = ProfileUiState(user = result.getOrNull())
+                val userResult = repository.getMyProfile()
+                val routesResult = repository.getMyRoutes()
+
+                if (userResult.isSuccess && routesResult.isSuccess) {
+
+                    _state.value = ProfileUiState(
+                        user = userResult.getOrNull(),
+                        routes = routesResult.getOrNull() ?: emptyList()
+                    )
+
                 } else {
                     _state.value = ProfileUiState(
-                        error = result.exceptionOrNull()?.message
+                        error = "Error cargando datos del perfil"
                     )
                 }
 
@@ -43,6 +52,7 @@ class ProfileViewModel(
             }
         }
     }
+
 }
 
 class ProfileViewModelFactory(

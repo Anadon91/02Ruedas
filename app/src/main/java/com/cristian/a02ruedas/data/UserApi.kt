@@ -7,4 +7,8 @@ interface UserApi {
 
     @GET("api/v1/users/me")
     suspend fun getMyProfile(): Response<UserDto>
+
+    @GET("api/v1/users/me/routes")
+    suspend fun getMyRoutes(): Response<List<RouteDto>>
+
 }

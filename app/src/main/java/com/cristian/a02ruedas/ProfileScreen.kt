@@ -1,6 +1,8 @@
 package com.cristian.a02ruedas
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,7 +37,7 @@ fun ProfileScreen(
     // estado de la pantalla
     val state by viewModel.state.collectAsState()
 
-    // al entrar en la pantalla pedimos el perfil
+    // al entrar en la pantalla pedimos el perfil (y las rutas)
     LaunchedEffect(Unit) {
         viewModel.loadProfile()
     }
@@ -69,49 +71,109 @@ fun ProfileScreen(
 
                     val user = state.user!!
 
-                    Column(
+                    // usamos LazyColumn para poder meter lista de rutas
+                    LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
-                        // avatar cutre pero resultón 😅
-                        Surface(
-                            shape = MaterialTheme.shapes.extraLarge,
-                            color = Orange,
-                            modifier = Modifier.size(90.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text("👤", style = MaterialTheme.typography.headlineLarge)
+                        // -------- DATOS DEL USUARIO --------
+                        item {
+
+                            // avatar
+                            Surface(
+                                shape = MaterialTheme.shapes.extraLarge,
+                                color = Orange,
+                                modifier = Modifier.size(90.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("👤", style = MaterialTheme.typography.headlineLarge)
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Text(user.username, style = MaterialTheme.typography.titleLarge)
+                            Text(user.email, style = MaterialTheme.typography.bodyMedium)
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            Card(
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text("Preferencia", style = MaterialTheme.typography.titleMedium)
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text("Bici / Moto (pendiente)")
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(30.dp))
+
+                            Text(
+                                text = "Mis rutas",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+                        }
+
+                        // -------- LISTA DE RUTAS --------
+                        if (state.routes.isEmpty()) {
+
+                            item {
+                                Text("Todavía no has creado ninguna ruta")
+                                Spacer(modifier = Modifier.height(30.dp))
+                            }
+
+                        } else {
+
+                            items(state.routes) { route ->
+
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 12.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(12.dp)) {
+
+                                        Text(
+                                            text = route.title,
+                                            style = MaterialTheme.typography.titleSmall
+                                        )
+
+                                        Spacer(modifier = Modifier.height(4.dp))
+
+                                        Text(
+                                            text = route.description,
+                                            maxLines = 2
+                                        )
+
+                                        Spacer(modifier = Modifier.height(4.dp))
+
+                                        Text(
+                                            text = "Tipo: ${route.type} · ${route.modality}",
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(20.dp))
+                        // -------- BOTÓN LOGOUT --------
+                        item {
 
-                        Text(user.username, style = MaterialTheme.typography.titleLarge)
-                        Text(user.email, style = MaterialTheme.typography.bodyMedium)
+                            Spacer(modifier = Modifier.height(30.dp))
 
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        Card(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Preferencia", style = MaterialTheme.typography.titleMedium)
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text("Bici / Moto (pendiente)") // luego lo conectamos
+                            Button(
+                                onClick = onLogout,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Orange)
+                            ) {
+                                Text("Cerrar sesión", color = Color.White)
                             }
-                        }
-
-                        Spacer(modifier = Modifier.height(40.dp))
-
-                        Button(
-                            onClick = onLogout,
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = Orange)
-                        ) {
-                            Text("Cerrar sesión", color = Color.White)
                         }
                     }
                 }
