@@ -33,7 +33,8 @@ private val Orange = Color(0xFFFF7A00)
 fun HomeScreen(
     onLogout: () -> Unit,
     onCreateRoute: () -> Unit,
-    onGoToProfile: () -> Unit
+    onGoToProfile: () -> Unit,
+    onRouteClick: (Long) -> Unit
 ) {
 
     val context = LocalContext.current
@@ -165,7 +166,9 @@ fun HomeScreen(
                             contentPadding = PaddingValues(12.dp)
                         ) {
                             items(filteredRoutes) { route ->
-                                RouteFeedCard(route)
+                                RouteFeedCard(route= route, onClick = {
+                                    onRouteClick(route.id)
+                                })
                             }
                         }
                     }
@@ -198,7 +201,7 @@ fun FilterChip(
  * Card que representa una ruta
  */
 @Composable
-fun RouteFeedCard(route: RouteDto) {
+fun RouteFeedCard(route: RouteDto, onClick: () -> Unit) {
 
     Card(
         modifier = Modifier
@@ -239,7 +242,7 @@ fun RouteFeedCard(route: RouteDto) {
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Button(
-                    onClick = { },
+                    onClick = onClick ,
                     colors = ButtonDefaults.buttonColors(containerColor = Orange),
                     modifier = Modifier.align(Alignment.End)
                 ) {
@@ -250,9 +253,9 @@ fun RouteFeedCard(route: RouteDto) {
     }
 }
 
-/**
- * Etiqueta de dificultad
- */
+
+// Etiqueta de dificultad
+
 @Composable
 fun DifficultyBadge(text: String, modifier: Modifier = Modifier) {
 

@@ -63,4 +63,10 @@ object NetworkModule {
     fun provideUserApi(context: Context): UserApi {
         return provideRetrofit(context).create(UserApi::class.java)
     }
+
+    fun provideCommentApi(context: Context): CommentApi {
+        return provideRetrofit(context).create(CommentApi::class.java)
+    }
+
+
 }

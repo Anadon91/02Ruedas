@@ -77,8 +77,10 @@ fun AppNavigation() {
                     navController.navigate("createRoute")
                 },
                 onGoToProfile = {
-                    navController.navigate("profile")
-                }
+                    navController.navigate("profile")},
+                    onRouteClick = { id -> navController.navigate("routeDetail/$id")
+                    }
+
             )
         }
         // -------- PANTALLA CREAR RUTA --------
@@ -99,6 +101,15 @@ fun AppNavigation() {
                 }
             )
         }
+        // -------- PANTALLA DETALLE RUTA --------
+        composable("routeDetail/{id}") { backStack ->
+            val id = backStack.arguments?.getString("id")!!.toLong()
+            RouteDetailScreen(
+                routeId = id,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
 
 
 
