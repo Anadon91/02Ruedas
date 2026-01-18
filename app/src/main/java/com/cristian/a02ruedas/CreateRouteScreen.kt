@@ -12,47 +12,42 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cristian.a02ruedas.data.NetworkModule
 import com.cristian.a02ruedas.data.RouteRepository
 
-
-
 private val Orange = Color(0xFFFF7A00)
 
-
-// Pantalla para crear una nueva ruta
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-
 fun CreateRouteScreen(
-    onBack: () -> Unit   // para volver a la pantalla anterior
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
 
-// creamos el repositorio
+    // repositorio
     val repository = RouteRepository(
         api = NetworkModule.provideRouteApi(context)
     )
-    var modality by remember { mutableStateOf("Montaña") }
 
-// creamos el ViewModel
+    // ViewModel
     val viewModel: CreateRouteViewModel = viewModel(
         factory = CreateRouteViewModelFactory(repository)
     )
 
-// estado del ViewModel
     val state by viewModel.state.collectAsState()
 
-    // variables donde guardamos lo que escribe el usuario
+    // datos del formulario
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
 
-    // por defecto ponemos BICI
+    // tipo: BICI o MOTO
     var type by remember { mutableStateOf("BICI") }
+
+    // modalidad
+    var modality by remember { mutableStateOf("Carretera") }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Crear nueva ruta") },
                 navigationIcon = {
-                    // botón para volver atrás
                     TextButton(onClick = onBack) {
                         Text("Volver")
                     }
@@ -68,7 +63,7 @@ fun CreateRouteScreen(
                 .padding(16.dp)
         ) {
 
-            // título
+            // TÍTULO
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
@@ -78,7 +73,7 @@ fun CreateRouteScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            //descripción
+            // DESCRIPCIÓN
             OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
@@ -90,12 +85,11 @@ fun CreateRouteScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // elegir tipo
+            // -------- TIPO --------
             Text("Tipo de ruta")
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // botones para elegir si es de bici o moto
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
                 FilterTypeButton(
@@ -111,19 +105,47 @@ fun CreateRouteScreen(
                 )
             }
 
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // -------- MODALIDAD --------
+            Text("Modalidad")
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                FilterTypeButton(
+                    text = "Carretera",
+                    selected = modality == "Carretera",
+                    onClick = { modality = "Carretera" }
+                )
+
+                FilterTypeButton(
+                    text = "Enduro",
+                    selected = modality == "Enduro",
+                    onClick = { modality = "Enduro" }
+                )
+
+                FilterTypeButton(
+                    text = "Trail",
+                    selected = modality == "Trail",
+                    onClick = { modality = "Trail" }
+                )
+            }
+
             Spacer(modifier = Modifier.height(30.dp))
 
-            // botón para crear la ruta
+            // -------- CREAR RUTA --------
             Button(
                 onClick = {
                     viewModel.createRoute(
                         title = title,
                         description = description,
                         type = type,
-                        modality = modality){
+                        modality = modality
+                    ) {
                         onBack()
                     }
-
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Orange)
@@ -134,15 +156,12 @@ fun CreateRouteScreen(
     }
 }
 
-
-
 @Composable
 fun FilterTypeButton(
     text: String,
     selected: Boolean,
     onClick: () -> Unit
 ) {
-
     OutlinedButton(
         onClick = onClick,
         colors = if (selected) {
