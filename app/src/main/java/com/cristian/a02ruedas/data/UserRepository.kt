@@ -39,5 +39,17 @@ class UserRepository (
             Result.failure(Exception("Error al borrar ruta: ${response.code()}"))
         }
     }
+    //funcion eliminar cuenta
+    suspend fun deleteAccount(): Result<Unit> {
+
+        val response = api.deleteMyAccount()
+
+        return if (response.isSuccessful) {
+            Result.success(Unit)
+        } else {
+            Result.failure(Exception("Error al borrar cuenta: ${response.code()}"))
+        }
+    }
+
 
 }

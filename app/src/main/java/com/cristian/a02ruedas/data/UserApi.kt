@@ -15,4 +15,8 @@ interface UserApi {
 // Eliminar una ruta por su ID
     @DELETE("api/v1/routes/{id}")
     suspend fun deleteRoute(@Path("id") id: Long): Response<Unit>
+// Eliminar la cuenta del usuario autenticado
+    @DELETE("api/v1/users/me")
+    suspend fun deleteMyAccount(): Response<Unit>
+
 }

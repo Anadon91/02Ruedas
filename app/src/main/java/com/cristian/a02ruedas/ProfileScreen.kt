@@ -39,9 +39,65 @@ fun ProfileScreen(
     // estado de la pantalla
     val state by viewModel.state.collectAsState()
 
+    // para confirmar borrado de ruta
+    var routeToDelete by remember { mutableStateOf<Long?>(null) }
+
+    // para confirmar borrado de cuenta
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
+
     // al entrar en la pantalla pedimos el perfil (y las rutas)
     LaunchedEffect(Unit) {
         viewModel.loadProfile()
+    }
+
+    // ---------- DIALOG BORRAR RUTA ----------
+    if (routeToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { routeToDelete = null },
+            title = { Text("Borrar ruta") },
+            text = { Text("¿Seguro que quieres borrar esta ruta?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteRoute(routeToDelete!!)
+                        routeToDelete = null
+                    }
+                ) {
+                    Text("Borrar", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { routeToDelete = null }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
+
+    // ---------- BORRAR CUENTA ----------
+    if (showDeleteAccountDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteAccountDialog = false },
+            title = { Text("Eliminar cuenta") },
+            text = { Text("Esta acción borrará tu cuenta y todas tus rutas. ¿Seguro?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteMyAccount {
+                            onLogout()
+                        }
+                        showDeleteAccountDialog = false
+                    }
+                ) {
+                    Text("Eliminar", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteAccountDialog = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 
     Scaffold(
@@ -73,7 +129,6 @@ fun ProfileScreen(
 
                     val user = state.user!!
 
-                    // usamos LazyColumn para poder meter lista de rutas
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
@@ -84,7 +139,6 @@ fun ProfileScreen(
                         // -------- DATOS DEL USUARIO --------
                         item {
 
-                            // avatar
                             Surface(
                                 shape = MaterialTheme.shapes.extraLarge,
                                 color = Orange,
@@ -172,10 +226,10 @@ fun ProfileScreen(
                                             )
                                         }
 
-                                        // 🗑️ BOTÓN BORRAR
+                                        // BOTÓN BORRAR RUTA
                                         IconButton(
                                             onClick = {
-                                                viewModel.deleteRoute(route.id)
+                                                routeToDelete = route.id
                                             }
                                         ) {
                                             Icon(
@@ -189,7 +243,7 @@ fun ProfileScreen(
                             }
                         }
 
-                        // -------- BOTÓN LOGOUT --------
+                        // -------- BOTONES --------
                         item {
 
                             Spacer(modifier = Modifier.height(30.dp))
@@ -200,6 +254,16 @@ fun ProfileScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = Orange)
                             ) {
                                 Text("Cerrar sesión", color = Color.White)
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Button(
+                                onClick = { showDeleteAccountDialog = true },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                            ) {
+                                Text("Darse de baja", color = Color.White)
                             }
                         }
                     }

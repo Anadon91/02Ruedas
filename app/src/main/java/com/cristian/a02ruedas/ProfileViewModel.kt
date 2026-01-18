@@ -73,6 +73,26 @@ class ProfileViewModel(
             }
         }
     }
+    // función para eliminar la cuenta
+    fun deleteMyAccount(onSucces:() -> Unit) {
+        viewModelScope.launch {
+            try{
+                val result = repository.deleteAccount()
+
+                if(result.isSuccess){
+                    onSucces()
+                } else {
+                    _state.value = _state.value.copy(
+                        error = result.exceptionOrNull()?.message
+                    )
+                }
+
+            } catch (e: Exception){
+                _state.value = _state.value.copy(error = e.message)
+            }
+        }
+    }
+
 
 }
 
