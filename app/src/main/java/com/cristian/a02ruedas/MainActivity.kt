@@ -63,7 +63,9 @@ fun AppNavigation() {
                     }
                 },
                 onBack = {
-                    navController.popBackStack()
+                    navController.navigate("register") {
+                        popUpTo("login") { inclusive = true }
+                    }
                 }
             )
         }
