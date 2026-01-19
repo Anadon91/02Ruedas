@@ -1,6 +1,8 @@
 package com.cristian.a02ruedas
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -50,9 +52,12 @@ fun CreateRouteScreen(
             TopAppBar(
                 title = { Text("Crear nueva ruta") },
                 navigationIcon = {
-                    TextButton(onClick = onBack) {
-                        Text("Volver")
-                    }
+                   IconButton(onClick = onBack) {
+                       Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Volver"
+                       )
+                   }
                 }
             )
         }

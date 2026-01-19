@@ -1,5 +1,6 @@
 package com.cristian.a02ruedas
 
+import android.R.attr.navigationIcon
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -16,6 +17,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 
 //color principal
 private val Orange = Color(0xFFFF7A00)
@@ -26,10 +29,12 @@ private val Orange = Color(0xFFFF7A00)
  * - Si es correcto, se pasa a la pantalla principal
  * - Si falla, se muestra un mensaje de error
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
-    onLoginSuccess: () -> Unit // Función que se ejecuta cuando el login es correcto
-) {
+    onLoginSuccess: () -> Unit, // Función que se ejecuta cuando el login es correcto
+    onBack: () -> Unit
+    ) {
 
     // Creamos el repositorio que se conecta con el backend
     val context =LocalContext.current
@@ -52,6 +57,21 @@ fun LoginScreen(
 
     // Estructura básica de la pantalla
     Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { },
+
+                // flecha de volver atrás
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Volver"
+                        )
+                    }
+                }
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
 
