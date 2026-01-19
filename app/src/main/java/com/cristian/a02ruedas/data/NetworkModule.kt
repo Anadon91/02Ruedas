@@ -2,15 +2,15 @@ package com.cristian.a02ruedas.data
 
 import android.content.Context
 import okhttp3.Interceptor
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 object NetworkModule {
 
     // IP de tu PC donde corre Spring Boot
-    private const val BASE_URL = "http://192.168.1.136:8080/"
+    private const val BASE_URL = "http://10.0.2.2:8080/"
 
     // Cliente HTTP con logs (para ver peticiones en Logcat)
     private fun createOkHttpClient(context: Context): OkHttpClient {
