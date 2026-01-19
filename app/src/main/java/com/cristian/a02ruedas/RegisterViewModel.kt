@@ -43,8 +43,8 @@ class RegisterViewModel(
             return
         }
 
-        if (password.length < 6) {
-            _state.value = RegisterUiState(errorMessage = "La contraseña debe tener al menos 6 caracteres")
+        if (!isValidPassword(password)) {
+            _state.value = RegisterUiState(errorMessage = "La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un símbolo")
             return
         }
         // Activamos loading
@@ -95,3 +95,14 @@ class RegisterViewModelFactory(
 private fun isValidEmail(email: String): Boolean {
     return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
 }
+// Función de validación de contraseña
+private fun isValidPassword(password: String): Boolean {
+
+    val hasMinLength = password.length >= 8
+    val hasUpperCase = password.any { it.isUpperCase() }
+    val hasDigit = password.any { it.isDigit() }
+    val hasSymbol = password.any { !it.isLetterOrDigit() }
+
+    return hasMinLength && hasUpperCase && hasDigit && hasSymbol
+}
+
