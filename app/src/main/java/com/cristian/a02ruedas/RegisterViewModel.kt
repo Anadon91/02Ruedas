@@ -32,14 +32,21 @@ class RegisterViewModel(
         onSuccess: () -> Unit
     ) {
 
-        // Validación simple
-        if (name.isBlank() || email.isBlank() || password.isBlank()) {
-            _state.value = RegisterUiState(
-                errorMessage = "Completa todos los campos"
-            )
+        // Validaciones rápidas de los campos
+        if (name.isBlank()) {
+            _state.value = RegisterUiState(errorMessage = "El nombre es obligatorio")
             return
         }
 
+        if (!isValidEmail(email)) {
+            _state.value = RegisterUiState(errorMessage = "Email no válido")
+            return
+        }
+
+        if (password.length < 6) {
+            _state.value = RegisterUiState(errorMessage = "La contraseña debe tener al menos 6 caracteres")
+            return
+        }
         // Activamos loading
         _state.value = RegisterUiState(isLoading = true)
 
@@ -52,6 +59,7 @@ class RegisterViewModel(
                 )
 
                 if (result.isSuccess) {
+                    _state.value= RegisterUiState()
                     onSuccess()
                 } else {
                     _state.value = RegisterUiState(
@@ -81,4 +89,9 @@ class RegisterViewModelFactory(
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
+}
+
+// Función de validación de email
+private fun isValidEmail(email: String): Boolean {
+    return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
 }

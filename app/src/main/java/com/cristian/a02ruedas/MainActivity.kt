@@ -46,7 +46,7 @@ fun AppNavigation() {
                     navController.navigate("login")
                 },
                 onRegisterSuccess = {
-                    navController.navigate("home") {
+                    navController.navigate("login") {
                         popUpTo("register") { inclusive = true }
                     }
                 }

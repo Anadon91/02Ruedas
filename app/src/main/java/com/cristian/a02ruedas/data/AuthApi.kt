@@ -19,5 +19,5 @@ interface AuthApi{
     //endpoint de registro
     //funciona igual que el login, enviamos RegisterRequest y recibimos AuthResponse
     @POST("api/v1/auth/register")
-    suspend fun register(@Body body: RegisterRequest): Response<AuthResponse>
+    suspend fun register(@Body request: RegisterRequest): Response<Unit>
 }
