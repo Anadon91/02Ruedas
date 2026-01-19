@@ -57,6 +57,10 @@ fun HomeScreen(
     // ---------- FILTRO ----------
     var selectedFilter by remember { mutableStateOf("Todos") }
 
+    //Buscador
+    var searchQuery by remember { mutableStateOf("") }
+
+
     Scaffold { padding ->
 
         Column(
@@ -78,8 +82,8 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     OutlinedTextField(
-                        value = "",
-                        onValueChange = {},
+                        value = searchQuery,
+                        onValueChange = {searchQuery = it},
                         placeholder = { Text("Buscar rutas...") },
                         modifier = Modifier
                             .weight(1f)
@@ -150,16 +154,24 @@ fun HomeScreen(
                     else -> {
 
                         // ----------- RUTAS FILTRADAS -----------
-                        val filteredRoutes = when (selectedFilter) {
-                            "Moto" -> state.routes.filter {
-                                it.type.equals("moto", ignoreCase = true)
+                        val filteredRoutes = state.routes
+                            .filter { route ->
+
+                                // filtro por tipo
+                                val matchesType = when (selectedFilter) {
+                                    "Moto" -> route.type.equals("moto", true)
+                                    "Bici" -> route.type.equals("bici", true) || route.type.equals("bike", true)
+                                    else -> true
+                                }
+
+                                // filtro por texto
+                                val matchesSearch =
+                                    route.title.contains(searchQuery, ignoreCase = true) ||
+                                            route.description.contains(searchQuery, ignoreCase = true)
+
+                                matchesType && matchesSearch
                             }
-                            "Bici" -> state.routes.filter {
-                                it.type.equals("bici", ignoreCase = true) ||
-                                        it.type.equals("bike", ignoreCase = true)
-                            }
-                            else -> state.routes
-                        }
+
 
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -176,6 +188,7 @@ fun HomeScreen(
             }
         }
     }
+
 }
 
 /**
