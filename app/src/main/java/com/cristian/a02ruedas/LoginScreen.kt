@@ -13,7 +13,12 @@ import com.cristian.a02ruedas.data.NetworkModule
 import com.cristian.a02ruedas.data.TokenStorage
 import kotlinx.coroutines.launch
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 
+//color principal
+private val Orange = Color(0xFFFF7A00)
 /**
  * Pantalla de login
  * - El usuario escribe email y contraseña
@@ -50,7 +55,7 @@ fun LoginScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
 
-        // Caja que centra todo el contenido en pantalla
+        // Caja que centra el contenido
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -65,7 +70,15 @@ fun LoginScreen(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // ---------- LOGO DE LA APP ----------
+                // El logo debe estar en: res/drawable/logo_02ruedas.png
+                Image(
+                    painter = painterResource(id = R.drawable.logo_02ruedas),
+                    contentDescription = "Logo de la app",
+                    modifier = Modifier.size(160.dp)
+                )
 
+                Spacer(modifier = Modifier.height(24.dp))
                 // Título de la pantalla
                 Text(
                     text = "Iniciar Sesión",
@@ -111,6 +124,7 @@ fun LoginScreen(
                             }
                         }
                     },
+                    colors = ButtonDefaults.buttonColors(containerColor = Orange),
                     enabled = !state.isLoading, // se desactiva mientras carga
                     modifier = Modifier.fillMaxWidth()
                 ) {
