@@ -1,3 +1,5 @@
+02Ruedas es una aplicación Android para compartir rutas de moto y bicicleta, donde los usuarios pueden registrarse, crear rutas, ver rutas de otros usuarios y comentar.
+
 # 02Ruedas - App Android
 
 Aplicación Android desarrollada con:
